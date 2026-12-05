@@ -1,5 +1,7 @@
 package ex2
 
+import scala.util.Random
+
 type Position = (Int, Int)
 enum Direction:
   case North, East, South, West
@@ -41,6 +43,32 @@ class LoggingRobot(val robot: Robot) extends Robot:
   override def act(): Unit =
     robot.act()
     println(robot.toString)
+class RobotWithBattery(val robot: Robot, var charge: Int) extends Robot:
+  export robot.{position, direction, turn}
+
+  def recharge(chargeValue: Int = 10): Unit =
+    this.charge = this.charge + chargeValue
+
+  override def act(): Unit = this.charge match
+    case n if n > 0 =>
+      robot.act()
+      this.charge = this.charge - 1
+    case _ => println("Charge too low, the robot cant move")
+class RobotCanFail(val robot: Robot, val failProbability: Double) extends Robot:
+  export robot.{position, direction, turn}
+
+  override def act(): Unit =
+    if Random.nextDouble() >= failProbability then
+      robot.act()
+    else
+      println("Robot failed")
+
+class RobotRepeated(val robot: Robot, val repetitions: Int) extends Robot:
+  export robot.{direction, turn, position}
+
+  override def act(): Unit =
+    for _ <- 1 to repetitions do robot.act()
+
 
 @main def testRobot(): Unit =
   val robot = LoggingRobot(SimpleRobot((0, 0), Direction.North))
